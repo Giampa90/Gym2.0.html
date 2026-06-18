@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RepMaster AI - Gym Tracker Infinito</title>
+    <style>
+        :root {
+            --bg-body: #121418;
+            --bg-card: #1b1e23;
+            --text-main: #e8eaf6;
+            --text-muted: #a1a7b3;
+            --accent: #26e6a4; 
+            --accent-hover: #1ed193;
+            --ai-color: #8a2be2; 
+            --ai-hover: #7b1fa2;
+            --danger: #ef5350;
+            --danger-hover: #d32f2f;
+            --edit: #5c6bc0;
+            --edit-hover: #3f51b5;
+            --border: #2e343d;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 8px rgba(0,0,0,0.2);
+            --border-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            padding: 30px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #e8eaf6 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            background-color: var(--bg-card);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent);
+            color: #121418;
+            font-weight: 700;
+            border-color: var(--accent);
+        }
+
+        .tab-btn.ai-tab.active {
+            background-color: var(--ai-color);
+            color: white;
+            border-color: var(--ai-color);
+        }
+
+        .workout-form {
+            background-color: var(--bg-card);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-md);
+            margin-bottom: 40px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            padding: 12px 15px;
+            background-color: transparent;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+            background-color: rgba(38, 230, 164, 0.03);
+        }
+
+        .ai-mode input:focus, .ai-mode select:focus {
+            border-color: var(--ai-color);
+            background-color: rgba(138, 43, 226, 0.03);
+        }
+
+        button.action-btn {
+            cursor: pointer;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: #121418;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-ai {
+            background-color: var(--ai-color);
+            color: white;
+        }
+
+        .btn-ai:hover {
+            background-color: var(--ai-hover);
+            transform: translateY(-1px);
+        }
+
+        .day-section {
+            margin-bottom: 30px;
+        }
+
+        .day-title {
+            color: var(--text-main);
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .day-title::before {
+            content: '';
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            margin-right: 15px;
+        }
+
+        .exercise-list {
+            list-style: none;
+        }
+
+        .exercise-item {
+            background-color: var(--bg-card);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border);
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .exercise-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .exercise-info h4 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .exercise-details {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 12px;
+        }
+
+        .exercise-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .exercise-actions button {
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-edit {
+            background-color: var(--edit);
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background-color: var(--edit-hover);
+        }
+
+        .btn-delete {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background-color: var(--danger-hover);
+        }
+
+        .no-data {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 60px;
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border);
+            font-style: italic;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>RepMaster AI</h1>
+        <p>Genera schede dinamiche sempre diverse o personalizzale manualmente</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" id="tab-manual" onclick="switchTab('manual')">Inserimento Manuale</button>
+        <button class="tab-btn ai-tab" id="tab-ai" onclick="switchTab('ai')">Generatore Dinamico Variabile 🔄</button>
+    </div>
+
+    <section class="workout-form" id="panel-manual">
+        <h3 id="form-title" style="margin-bottom: 20px; font-weight: 700;">Nuovo Esercizio</h3>
+        <form id="gym-form">
+            <input type="hidden" id="exercise-id">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="day">Giorno della settimana</label>
+                    <select id="day" required>
+                        <option value="Lunedì">Lunedì</option>
+                        <option value="Martedì">Martedì</option>
+                        <option value="Mercoledì">Mercoledì</option>
+                        <option value="Giovedì">Giovedì</option>
+                        <option value="Venerdì">Venerdì</option>
+                        <option value="Sabato">Sabato</option>
+                        <option value="Domenica">Domenica</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="exercise-name">Nome Esercizio</label>
+                    <input type="text" id="exercise-name" placeholder="Es. Panca Piana" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="sets">Serie (Sets)</label>
+                    <input type="number" id="sets" placeholder="Es. 4" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="reps">Ripetizioni (Reps)</label>
+                    <input type="text" id="reps" placeholder="Es. 10" required>
+                </div>
+                <div class="form-group">
+                    <label for="weight">Carico (kg)</label>
+                    <input type="number" id="weight" placeholder="Es. 60" min="0" step="0.5">
+                </div>
+            </div>
+            <button type="submit" id="btn-submit" class="action-btn btn-primary">Salva Esercizio</button>
+            <button type="button" id="btn-cancel" class="btn-edit hidden" style="margin-top: 15px; padding: 14px; width: 100%; border-radius: 8px; font-weight: bold; text-transform: uppercase;">Annulla Modifica</button>
+        </form>
+    </section>
+
+    <section class="workout-form ai-mode hidden" id="panel-ai">
+        <h3 style="margin-bottom: 20px; font-weight: 700; color: var(--ai-color);">Configura e Varia il tuo Allenamento</h3>
+        <form id="ai-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="ai-level">Livello Esperienza</label>
+                    <select id="ai-level" required>
+                        <option value="Principiante">Principiante (Esercizi stabili e guidati)</option>
+                        <option value="Intermedio" selected>Intermedio (Mix pesi liberi e macchine)</option>
+                        <option value="Avanzato">Avanzato (Tecniche intense e pesi liberi)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="ai-focus">Focus Muscolare</label>
+                    <select id="ai-focus" required>
+                        <option value="Bilanciato" selected>Bilanciato (Total Body / Equilibrato)</option>
+                        <option value="Sopra">Focus Upper Body (Petto, Dorso, Braccia)</option>
+                        <option value="Sotto">Focus Lower Body (Gambe e Glutei)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group" style="grid-column: span 2;">
+                    <label for="ai-goal">Obiettivo principale</label>
+                    <select id="ai-goal" required>
+                        <option value="Ipertrofia">Ipertrofia (Massa Muscolare - 8-12 Reps)</option>
+                        <option value="Forza">Forza Pura (Carichi submassimali - 5 Reps)</option>
+                        <option value="Definizione">Definizione / Resistenza (Alte ripetizioni - 12-15 Reps)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="ai-days">Giorni di Allenamento</label>
+                    <select id="ai-days" required>
+                        <option value="2">2 Giorni (Full Body alternato)</option>
+                        <option value="3" selected>3 Giorni (Split classica a rotazione)</option>
+                        <option value="4">4 Giorni (Split avanzata)</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="action-btn btn-ai">Genera Scheda (Nuove Varianti) 🔄</button>
+        </form>
+    </section>
+
+    <section id="workout-schedule">
+        </section>
+</div>
+
+<script>
+    let exercises = [];
+    
+    const gymForm = document.getElementById('gym-form');
+    const exerciseIdInput = document.getElementById('exercise-id');
+    const daySelect = document.getElementById('day');
+    const exerciseNameInput = document.getElementById('exercise-name');
+    const setsInput = document.getElementById('sets');
+    const repsInput = document.getElementById('reps');
+    const weightInput = document.getElementById('weight');
+    
+    const formTitle = document.getElementById('form-title');
+    const btnSubmit = document.getElementById('btn-submit');
+    const btnCancel = document.getElementById('btn-cancel');
+    const workoutSchedule = document.getElementById('workout-schedule');
+
+    const daysOrder = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
+
+    // DATABASE ENORME DI ESERCIZI PER ROTAZIONE CASUALE LOGICA
+    const exerciseDatabase = {
+        petto: [
+            "Panca Piana Bilanciere", "Spinte Manubri su Panca Inclinata", "Chest Press Machine", 
+            "Croci ai Cavi Alti", "Dip alle Parallele", "Panca Reclinata Manubri", "Flessioni (Push-ups) zavorrate"
+        ],
+        dorso: [
+            "Trazioni alla Sbarra (Pull-ups)", "Lat Machine Avanti Presa Larga", "Rematore Bilanciere", 
+            "Pulley Basso con maniglia", "Rematore Singolo con Manubrio", "Vertical Row Machine", "Hyper-extension (Lombari)"
+        ],
+        gambe_quad: [
+            "Squat con Bilanciere", "Leg Press 45°", "Affondi Camminati con Manubri", 
+            "Leg Extension", "Hack Squat Machine", "Squat Bulgaro"
+        ],
+        gambe_fem_polp: [
+            "Stacco Rumeno con Bilanciere", "Leg Curl Sdraiato", "Leg Curl In Piedi", 
+            "Calf Raise Seduto", "Calf Raise in Piedi alla macchina"
+        ],
+        spalle: [
+            "Military Press Bilanciere", "Shoulder Press Manubri", "Alzate Laterali ai Cavi", 
+            "Alzate Posteriori a 90°", "Arnold Press", "Tirate al Mento"
+        ],
+        bicipiti: [
+            "Curl con Bilanciere Kambered", "Curl Alternato con Manubri", 
+            "Curl a Martello (Hammer Curl)", "Curl alla Panca Scott"
+        ],
+        tricipiti: [
+            "Pushdown con Corda", "French Press con Bilanciere", 
+            "Estensioni Dietro Nuca con Manubrio", "Panca Piana Presa Stretta"
+        ],
+        addome: [
+            "Crunch al Tappetino", "Plank Isometrico", "Crunch Inversi sulla Panca", "Ab Wheel Rollout"
+        ]
+    };
+
+    // Funzione helper per pescare un esercizio a caso evitando duplicati nello stesso giorno
+    function getRandomExercise(category, usedNames) {
+        const list = exerciseDatabase[category];
+        const filtered = list.filter(name => !usedNames.includes(name));
+        const pool = filtered.length > 0 ? filtered : list; 
+        const randomName = pool[Math.floor(Math.random() * pool.length)];
+        usedNames.push(randomName);
+        return randomName;
+    }
+
+    function switchTab(type) {
+        document.getElementById('tab-manual').classList.toggle('active', type === 'manual');
+        document.getElementById('tab-ai').classList.toggle('active', type === 'ai');
+        document.getElementById('panel-manual').classList.toggle('hidden', type !== 'manual');
+        document.getElementById('panel-ai').classList.toggle('hidden', type !== 'ai');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const savedData = localStorage.getItem('gym_exercises');
+        if (savedData) {
+            exercises = JSON.parse(savedData);
+        }
+        renderSchedule();
+    });
+
+    // Salvataggio Manuale
+    gymForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = exerciseIdInput.value;
+        const exerciseData = {
+            id: id ? id : Date.now().toString(),
+            day: daySelect.value,
+            name: exerciseNameInput.value.trim(),
+            sets: parseInt(setsInput.value),
+            reps: repsInput.value.trim(),
+            weight: weightInput.value ? parseFloat(weightInput.value) : 0
+        };
+
+        if (id) {
+            exercises = exercises.map(ex => ex.id === id ? exerciseData : ex);
+            resetForm();
+        } else {
+            exercises.push(exerciseData);
+        }
+
+        saveToLocalStorage();
+        renderSchedule();
+        gymForm.reset();
+    });
+
+    // GENERATORE DINAMICO AD ALTA VARIABILITÀ
+    document.getElementById('ai-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const level = document.getElementById('ai-level').value;
+        const goal = document.getElementById('ai-goal').value;
+        const focus = document.getElementById('ai-focus').value;
+        const daysCount = parseInt(document.getElementById('ai-days').value);
+        
+        // Calcolo parametri di serie e ripetizioni basati sull'obiettivo
+        let repsBase = "10";
+        let setsBase = 3;
+        if (goal === "Forza") { repsBase = "5"; setsBase = 4; }
+        if (goal === "Ipertrofia" && level === "Avanzato") { repsBase = "12-10-8"; setsBase = 4; }
+        if (goal === "Definizione") { repsBase = "12-15"; setsBase = 3; }
+
+        let newGenerated = [];
+        let usedNames = []; // Tiene traccia per non duplicare esercizi uguali nella stessa generazione
+
+        if (daysCount === 2) {
+            // MULTIFREQUENZA TOTAL BODY VARIABILE
+            // Giorno 1
+            newGenerated.push({ day: "Lunedì", name: getRandomExercise(focus === "Sotto" ? 'gambe_quad' : 'petto', usedNames), sets: setsBase, reps: repsBase });
+            newGenerated.push({ day: "Lunedì", name: getRandomExercise('dorso', usedNames), sets: setsBase, reps: repsBase });
+            newGenerated.push({ day: "Lunedì", name: getRandomExercise(focus === "Sopra" ? 'spalle' : 'gambe_fem_polp', usedNames), sets: setsBase, reps: repsBase });
+            newGenerated.push({ day: "Lunedì", name: getRandomExercise('bicipiti', usedNames), sets: 3, reps: "10" });
+            newGenerated.push({ day: "Lunedì", name: getRandomExercise('addome', usedNames), sets: 3, reps: "15" });
+
+            // Giorno 2
+            newGenerated.push({ day: "Giovedì", name: getRandomExercise('gambe_quad', usedNames), sets: setsBase, reps: repsBase });
+            newGenerated.push({ day: "Giovedì", name: getRandomExercise(focus === "Sotto" ? 'gambe_fem_polp' : 'petto', usedNames), sets: setsBase, reps: repsBase });
+            newGenerated.push({ day: "Giovedì", name: getRandomExercise('dorso', usedNames), sets: setsBase, reps: repsBase });
+            newGenerated.push({ day: "Giovedì", name: getRandomExercise('tricipiti', usedNames), sets: 3, reps: "10" });
+            newGenerated.push({ day: "Giovedì", name: getRandomExercise('addome', usedNames), sets: 3, reps: "12" });
+
+        } else if (daysCount === 3) {
+            // SPLIT ROUTINE VARIABILE (PUSH / PULL / LEGS)
+            // Giorno 1: Push (Petto, Spalle, Tricipiti)
+            let p1 = focus === "Sotto" ? 1 : 2;
+            for(let i=0; i<=p1; i++) newGenerated.push({ day: "Lunedì", name: getRandomExercise('petto', usedNames), sets: setsBase, reps: repsBase });
+            newGenerated.push({ day: "Lunedì", name: getRandomExercise('spalle', usedNames), sets: setsBase, reps: repsBase });
+            newGenerated.push({ day: "Lunedì", name: getRandomExercise('tricipiti', usedNames), sets: 3, reps: "10" });
+
+            // Giorno 2: Pull (Dorso, Bicipiti, Addome)
+            let d1 = focus === "Sotto" ? 1 : 2;
+            for(let i=0; i<=d1; i++) newGenerated.push({ day: "Mercoledì", name: getRandomExercise('dorso', usedNames), sets: setsBase, reps: repsBase });
+            newGenerated.push({ day: "Mercoledì", name: getRandomExercise('bicipiti', usedNames), sets: 3, reps: "10" });
+            newGenerated.push({ day: "Mercoledì", name: getRandomExercise('addome', usedNames), sets: 3, reps: "15" });
+
+            // Giorno 3: Legs (Quadricipiti, Femorali, Polpacci)
+            let g1 = focus === "Sopra" ? 1 : 2;
+            for(let i=0; i<=g1; i++) newGenerated.push({ day: "Venerdì", name: getRandomExercise('gambe_quad', usedNames), sets: setsBase, reps: repsBase });
+            newGenerated.push({ day: "Venerdì", name: getRandomExercise('gambe_fem_polp', usedNames), sets: setsBase, reps: repsBase });
+            if (focus !== "Sopra") newGenerated.push({ day: "Venerdì", name: getRandomExercise('addome', usedNames), sets: 3, reps: "12" });
+
+        } else if (daysCount === 4) {
+            // UPPER / LOWER CON VARIAZIONI DINAMICHE
+            // Lunedì: Upper A
+            newGenerated.push({ day: "Lunedì", name: getRandomExercise('petto', usedNames), sets: setsBase, reps: repsBase });
+            newGenerated.push({ day: "Lunedì", name: getRandomExercise('dorso', usedNames), sets: setsBase, reps: repsBase });
+            newGenerated.push({ day: "Lunedì", name: getRandomExercise('spalle', usedNames), sets: 3, reps: repsBase });
+            newGenerated.push({ day: "Lunedì", name: getRandomExercise('bicipiti', usedNames), sets: 3, reps: "12" });
+
+            // Martedì: Lower A
+            newGenerated.push({ day: "Martedì", name: getRandomExercise('gambe_quad', usedNames), sets: setsBase, reps: repsBase });
+            newGenerated.push({ day: "Martedì", name: getRandomExercise('gambe_fem_polp', usedNames), sets: setsBase, reps: repsBase });
+            newGenerated.push({ day: "Martedì", name: getRandomExercise('addome', usedNames), sets: 3, reps: "15" });
+
+            // Giovedì: Upper B (Esercizi differenti ruotati dal database)
+            newGenerated.push({ day: "Giovedì", name: getRandomExercise('petto', usedNames), sets: setsBase, reps: repsBase });
+            newGenerated.push({ day: "Giovedì", name: getRandomExercise('dorso', usedNames), sets: setsBase, reps: repsBase });
+            newGenerated.push({ day: "Giovedì", name: getRandomExercise('spalle', usedNames), sets: 3, reps: repsBase });
+            newGenerated.push({ day: "Giovedì", name: getRandomExercise('tricipiti', usedNames), sets: 3, reps: "12" });
+
+            // Venerdì: Lower B
+            newGenerated.push({ day: "Venerdì", name: getRandomExercise('gambe_quad', usedNames), sets: setsBase, reps: repsBase });
+            newGenerated.push({ day: "Venerdì", name: getRandomExercise('gambe_fem_polp', usedNames), sets: setsBase, reps: repsBase });
+            newGenerated.push({ day: "Venerdì", name: getRandomExercise('addome', usedNames), sets: 3, reps: "12" });
+        }
+
+        // Mapping finale con ID univoci
+        const formatted = newGenerated.map((ex, i) => ({
+            id: (Date.now() + i).toString(),
+            day: ex.day,
+            name: ex.name,
+            sets: ex.sets,
+            reps: ex.reps,
+            weight: 0
+        }));
+
+        if (confirm("Vuoi aggiungere questi esercizi a quelli già presenti? Premendo ANNULLA azzererai la lista precedente creando una scheda totalmente nuova.")) {
+            exercises = [...exercises, ...formatted];
+        } else {
+            exercises = formatted;
+        }
+
+        saveToLocalStorage();
+        renderSchedule();
+        switchTab('manual');
+    });
+
+    function saveToLocalStorage() {
+        localStorage.setItem('gym_exercises', JSON.stringify(exercises));
+    }
+
+    function renderSchedule() {
+        workoutSchedule.innerHTML = '';
+        if (exercises.length === 0) {
+            workoutSchedule.innerHTML = '<div class="no-data">Nessun esercizio inserito. Configura i filtri e genera schede sempre diverse!</div>';
+            return;
+        }
+
+        daysOrder.forEach(day => {
+            const dayExercises = exercises.filter(ex => ex.day === day);
+            if (dayExercises.length > 0) {
+                const daySection = document.createElement('div');
+                daySection.className = 'day-section';
+                let exercisesHTML = '';
+                
+                dayExercises.forEach(ex => {
+                    exercisesHTML += `
+                        <li class="exercise-item">
+                            <div class="exercise-info">
+                                <h4>${ex.name}</h4>
+                                <div class="exercise-details">
+                                    <span>${ex.sets} Serie</span>
+                                    <span>x</span>
+                                    <span>${ex.reps} Rep.</span> 
+                                    ${ex.weight > 0 ? `<span style="color:var(--accent); font-weight:700">| ${ex.weight} kg</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="exercise-actions">
+                                <button class="btn-edit" onclick="editExercise('${ex.id}')">Modifica</button>
+                                <button class="btn-delete" onclick="deleteExercise('${ex.id}')">Elimina</button>
+                            </div>
+                        </li>
+                    `;
+                });
+
+                daySection.innerHTML = `
+                    <h3 class="day-title">${day}</h3>
+                    <ul class="exercise-list">${exercisesHTML}</ul>
+                `;
+                workoutSchedule.appendChild(daySection);
+            }
+        });
+    }
+
+    window.deleteExercise = function(id) {
+        if(confirm("Vuoi eliminare definitivamente questo esercizio?")) {
+            exercises = exercises.filter(ex => ex.id !== id);
+            saveToLocalStorage();
+            renderSchedule();
+            if(exerciseIdInput.value === id) resetForm();
+        }
+    }
+
+    window.editExercise = function(id) {
+        const ex = exercises.find(ex => ex.id === id);
+        if (!ex) return;
+        switchTab('manual');
+        exerciseIdInput.value = ex.id;
+        daySelect.value = ex.day;
+        exerciseNameInput.value = ex.name;
+        setsInput.value = ex.sets;
+        repsInput.value = ex.reps;
+        weightInput.value = ex.weight || '';
+        formTitle.innerText = "Modifica Esercizio";
+        btnSubmit.innerText = "Aggiorna Esercizio";
+        btnCancel.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    btnCancel.addEventListener('click', () => {
+        resetForm();
+        gymForm.reset();
+    });
+
+    function resetForm() {
+        exerciseIdInput.value = '';
+        formTitle.innerText = "Nuovo Esercizio";
+        btnSubmit.innerText = "Salva Esercizio";
+        btnCancel.classList.add('hidden');
+    }
+</script>
+</body>
+</html>
